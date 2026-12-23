@@ -55,8 +55,14 @@ export function Confirm({ label, question, yes, no, run }: { label: string; ques
   const [asking, setAsking] = useState(false)
   const { busy, submit, problem } = useSubmit()
   const group = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (asking) group.current?.focus() }, [asking])
-  if (!asking) return <button type="button" className="text-button" onClick={() => setAsking(true)}>{label}</button>
+  const trigger = useRef<HTMLButtonElement>(null)
+  const asked = useRef(false)
+  useEffect(() => {
+    if (asking) group.current?.focus()
+    else if (asked.current) trigger.current?.focus()
+    asked.current = asking
+  }, [asking])
+  if (!asking) return <button type="button" className="text-button" ref={trigger} onClick={() => setAsking(true)}>{label}</button>
   return (
     <div className="confirm" role="group" aria-label={question} tabIndex={-1} ref={group}>
       <p>{question}</p>
@@ -72,7 +78,7 @@ export function Choice<T extends string | number>({ legend, name, options, value
   legend: string; name: string; options: Option<T>[]; value: T | null; onChange: (value: T) => void; plain?: boolean; hideLegend?: boolean
 }) {
   return (
-    <fieldset className={plain ? 'choice plain' : 'choice'}>
+    <fieldset className={plain ? 'choice plain' : hideLegend ? 'choice first' : 'choice'}>
       <legend className={hideLegend ? 'hidden' : undefined}>{legend}</legend>
       <div>
         {options.map((option) => (
@@ -93,4 +99,8 @@ export function Switch({ label, checked, onChange }: { label: string; checked: b
   return <label className="switch"><span>{label}</span><input type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} /></label>
 }
 
-export const numberOrText = (value: string) => value.trim() === '' ? '' : Number(value)
+/** Text that is not a number goes to the API as typed, so it is refused; NaN would turn into null and pick the default. */
+export function numberOrText(value: string) {
+  const parsed = Number(value)
+  return value.trim() === '' || Number.isNaN(parsed) ? value : parsed
+}

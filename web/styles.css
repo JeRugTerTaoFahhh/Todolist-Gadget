@@ -32,6 +32,7 @@ h1 { font-size: var(--title); line-height: 1.45; font-weight: 500; text-wrap: ba
 h2 { font-size: 1.125rem; line-height: 1.5; font-weight: 500; margin-top: 2rem; }
 b { font-weight: 500; font-variant-numeric: tabular-nums; }
 small { display: block; font-size: var(--small); line-height: 1.5; color: var(--quiet); }
+p { text-wrap: pretty; }
 a { color: var(--accentText); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--accentText); outline-offset: 2px; }
 h1:focus-visible { outline: none; }
@@ -92,7 +93,7 @@ main { flex: 1; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem 1.25rem; border-radius: var(--radius); background: var(--ink); color: var(--ground); font-weight: 500; text-decoration: none; text-align: center; }
 .button.redeem { background: var(--accent); color: var(--onAccent); }
 .button:active, .text-button:active, .quest:active { opacity: .7; }
-:disabled { opacity: .5; cursor: default; }
+:disabled, [aria-disabled="true"] { opacity: .5; cursor: default; }
 .text-button { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 @media (hover: hover) {
   .button:hover { background: color-mix(in srgb, var(--ink), var(--ground) 15%); }
@@ -128,14 +129,16 @@ details[open] > summary::before { transform: rotate(45deg); }
 summary::-webkit-details-marker { display: none; }
 .gain { color: var(--accentText); }
 
-.form { display: grid; gap: 1.75rem; justify-items: start; margin-top: 1.25rem; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; justify-items: start; margin-top: 1.25rem; }
 .form > * { max-width: 100%; }
-.field { display: grid; gap: .375rem; width: 100%; max-width: 28rem; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; width: 100%; max-width: 28rem; }
 .field input, .field textarea, .field select { width: 100%; min-height: 3rem; padding: .5rem .875rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * .75); background: var(--jar); }
 .field textarea { resize: vertical; }
 .field .short { max-width: 11rem; }
 .field input[type="color"] { width: 5rem; padding: .3rem; cursor: pointer; }
 .field small:empty, .field small:has(> span:empty) { display: none; }
+.choice.first { margin-top: 1rem; }
+section > .button { margin-top: .75rem; }
 .choice legend { margin-bottom: .375rem; }
 .choice > div { display: flex; flex-wrap: wrap; gap: .5rem; }
 .choice + .field { margin-top: .875rem; }
@@ -161,8 +164,9 @@ summary::-webkit-details-marker { display: none; }
 .file { position: relative; }
 .file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .file:focus-within { outline: 3px solid var(--accentText); outline-offset: 2px; }
-.photo { display: flex; align-items: center; gap: 1rem; }
+.photo { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .photo .art { width: 7rem; height: 7rem; }
+.more { display: grid; justify-items: start; }
 .aside { display: flex; flex-wrap: wrap; align-items: start; gap: 0 1.5rem; }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; outline: none; }
 .confirm > p { flex-basis: 100%; }
@@ -192,8 +196,9 @@ summary::-webkit-details-marker { display: none; }
 .kept .aside { flex-basis: 100%; padding-left: 4.5rem; }
 
 .level { margin-top: .75rem; }
-.steps { display: grid; grid-template-columns: repeat(10, 1fr); gap: .5rem .25rem; max-width: 26rem; margin-bottom: 1rem; }
+.steps { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .5rem .25rem; max-width: 26rem; margin-bottom: 1rem; }
 .steps span { display: grid; place-items: center; }
+.steps svg { max-width: 100%; }
 .steps span:not(.on) .tone0 { fill: none; stroke: var(--line); stroke-width: 1.6; }
 .steps span:not(.on) .cut { stroke: none; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); max-width: 32rem; margin-top: 1rem; text-align: center; }

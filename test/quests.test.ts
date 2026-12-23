@@ -140,3 +140,8 @@ it('never lets the ledger be edited or deleted', async () => {
   await expect(env.DB.prepare('DELETE FROM ledger').run()).rejects.toThrow('append-only')
   expect(await cached()).toEqual(await ledgerSum())
 })
+
+it('says what to do when no weekday is chosen', async () => {
+  const reply = await web.web('POST', '/api/quests', { body: { name: 'ว่ายน้ำ', repeat: 'weekly', weekdays: 0 } })
+  expect(await reply.json()).toEqual({ message: 'เลือกอย่างน้อยหนึ่งวัน' })
+})

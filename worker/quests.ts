@@ -35,6 +35,7 @@ function parseQuest(fields: Fields, current: Quest | null) {
   const pick = (key: keyof Quest) => fields[key] === undefined ? current?.[key] : fields[key]
   const repeat = oneOf(pick('repeat') ?? 'once', 'รูปแบบซ้ำ', ['once', 'daily', 'weekly'])
   const dueOn = pick('dueOn') ?? null
+  if (repeat === 'weekly' && pick('weekdays') === 0) throw new ApiError(400, 'เลือกอย่างน้อยหนึ่งวัน')
   return {
     name: text(pick('name'), 'ชื่อภารกิจ', 120),
     note: optionalText(pick('note'), 'โน้ต', 2000),

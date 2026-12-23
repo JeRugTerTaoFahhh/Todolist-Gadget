@@ -53,10 +53,12 @@ function Rows({ quests }: { quests: Quest[] }) {
 }
 
 function Sorter({ active, all }: { active: Quest[]; all: Quest[] }) {
-  const move = async (from: number, to: number) => {
+  const move = async (from: number, to: number, button: HTMLButtonElement) => {
     const next = [...active]
     next.splice(to, 0, ...next.splice(from, 1))
     setCached<List>(PATH, { quests: [...next, ...all.filter((quest) => !active.includes(quest))] })
+    // Reordering moves the row in the page, which drops focus and would send the keyboard back to the top.
+    requestAnimationFrame(() => button.focus())
     say(`${active[from]!.name} อยู่ลำดับ ${to + 1}`, { quiet: true })
     try {
       await call('PUT', '/api/quests/order', { ids: next.map((quest) => quest.id) })
@@ -71,8 +73,8 @@ function Sorter({ active, all }: { active: Quest[]; all: Quest[] }) {
         <li key={quest.id} className="row">
           <span className="name"><span>{quest.name}</span></span>
           <span className="moves">
-            <button aria-label={`เลื่อน ${quest.name} ขึ้น`} disabled={i === 0} onClick={() => void move(i, i - 1)}><Icon name="up" /></button>
-            <button aria-label={`เลื่อน ${quest.name} ลง`} disabled={i === active.length - 1} onClick={() => void move(i, i + 1)}><Icon name="down" /></button>
+            <button aria-label={`เลื่อน ${quest.name} ขึ้น`} aria-disabled={i === 0} onClick={(event) => { if (i > 0) void move(i, i - 1, event.currentTarget) }}><Icon name="up" /></button>
+            <button aria-label={`เลื่อน ${quest.name} ลง`} aria-disabled={i === active.length - 1} onClick={(event) => { if (i < active.length - 1) void move(i, i + 1, event.currentTarget) }}><Icon name="down" /></button>
           </span>
         </li>
       ))}

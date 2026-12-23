@@ -22,7 +22,7 @@ export function Bag() {
             say(`ใช้${item.name}แล้ว`)
             await refresh(PATH)
           }} />
-          <button className="text-button" onClick={() => void refund(item.id, [PATH])}>คืนได้ {number(item.price)} {unit}</button>
+          <button className="text-button" onClick={() => void refund(item.id, [PATH])}>คืน รับ {number(item.price)} {unit}กลับ</button>
         </div>
       )}
     </li>

@@ -8,6 +8,10 @@ import { Choice, Loaded, Title, useLook, useSubmit } from '../parts'
 const FILTERS = [
   { value: 'all', label: 'ทั้งหมด' }, { value: 'quests', label: 'ภารกิจ' }, { value: 'rewards', label: 'รางวัล' }, { value: 'reversals', label: 'ยกเลิก/คืน' },
 ]
+const EMPTY: Record<string, string> = {
+  all: 'ยังไม่มีรายการ ทำภารกิจเสร็จแล้วจะขึ้นที่นี่', quests: 'ยังไม่มีภารกิจที่ทำเสร็จ',
+  rewards: 'ยังไม่ได้แลกรางวัล', reversals: 'ยังไม่เคยยกเลิกหรือคืน',
+}
 const REASONS: Record<LedgerReason, string> = { quest: 'ทำเสร็จ', undo: 'ยกเลิก', redeem: 'แลก', refund: 'คืน' }
 const clock = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit' })
 
@@ -18,12 +22,12 @@ export function History() {
     <>
       <Title>ประวัติ</Title>
       <Choice legend="แสดง" hideLegend name="type" options={FILTERS} value={type} onChange={setType} />
-      <Loaded<HistoryPage> key={type} path={path}>{(first) => <Timeline key={first.entries[0]?.id ?? 0} path={path} first={first} />}</Loaded>
+      <Loaded<HistoryPage> key={type} path={path}>{(first) => <Timeline key={first.entries[0]?.id ?? 0} path={path} first={first} empty={EMPTY[type]!} />}</Loaded>
     </>
   )
 }
 
-function Timeline({ path, first }: { path: string; first: HistoryPage }) {
+function Timeline({ path, first, empty }: { path: string; first: HistoryPage; empty: string }) {
   const [older, setOlder] = useState<HistoryPage | null>(null)
   const { busy, submit, problem } = useSubmit()
   const entries = [...first.entries, ...(older?.entries ?? [])]
@@ -33,7 +37,7 @@ function Timeline({ path, first }: { path: string; first: HistoryPage }) {
     const page = await call<HistoryPage>('GET', `${path}&before=${next}`)
     setOlder({ ...page, entries: [...(older?.entries ?? []), ...page.entries] })
   }
-  if (entries.length === 0) return <p className="empty">ยังไม่มีรายการ ทำภารกิจเสร็จแล้วจะขึ้นที่นี่</p>
+  if (entries.length === 0) return <p className="empty">{empty}</p>
   return (
     <>
       {[...days].map(([day, items]) => {

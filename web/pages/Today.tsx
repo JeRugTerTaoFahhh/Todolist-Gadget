@@ -123,7 +123,7 @@ function QuickAdd({ unit }: { unit: string }) {
     try {
       const quest = await call<Quest>('POST', '/api/quests', { name })
       setName('')
-      say(`เพิ่มแล้ว ${quest.points} ${unit}`, { action: { label: 'แก้รายละเอียด', run: () => go(`/quests/${quest.id}`) } })
+      say(`เพิ่มแล้ว ทำเสร็จได้ ${quest.points} ${unit}`, { action: { label: 'แก้รายละเอียด', run: () => go(`/quests/${quest.id}`) } })
       await refresh(PATH)
     } catch (error) {
       say(messageOf(error))

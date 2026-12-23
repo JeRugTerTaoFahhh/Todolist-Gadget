@@ -58,7 +58,7 @@ function Shelves({ rewards, goalRewardId, balance, unit }: RewardList & { balanc
             </li>
           )
         })}
-        <li className="good add"><Link href="/shop/new"><Icon name="plus" /></Link><div className="edge"><p className="name"><Link href="/shop/new">เพิ่มรางวัล</Link></p></div></li>
+        <li className="good add"><Link href="/shop/new" tabIndex={-1} aria-hidden="true"><Icon name="plus" /></Link><div className="edge"><p className="name"><Link href="/shop/new">เพิ่มรางวัล</Link></p></div></li>
       </ul>
     </>
   )
