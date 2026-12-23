@@ -50,3 +50,6 @@ export type HistoryEntry = {
   id: number; delta: number; reason: LedgerReason; refId: number; name: string; createdAt: number; day: string; canUndo: boolean
 }
 export type HistoryPage = { entries: HistoryEntry[]; next: number | null; today: string }
+
+export type BackupTables = Record<'quests' | 'rewards' | 'completions' | 'redemptions' | 'ledger', { id: number }[]>
+export type ImportCounts = { quests: number; rewards: number; balance: number }

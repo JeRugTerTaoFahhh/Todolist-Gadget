@@ -1,4 +1,5 @@
 import { issueWidgetToken, login, logout, requireSession, requireWidgetToken, revokeWidgetToken, widgetTokenStatus } from './auth'
+import { exportTables, importTables, putImportPart } from './backup'
 import { ApiError, integer, readFields } from './http'
 import { dashboard, history, widgetSummary } from './overview'
 import { completeQuest, createQuest, deleteQuest, listQuests, orderQuests, undoCompletion, updateQuest } from './quests'
@@ -57,6 +58,9 @@ const webRoutes: Record<string, Handler> = {
   'GET /api/widget-token': ({ env }) => widgetTokenStatus(env),
   'POST /api/widget-token': ({ env }) => issueWidgetToken(env),
   'DELETE /api/widget-token': ({ env }) => revokeWidgetToken(env),
+  'GET /api/backup': ({ env }) => exportTables(env),
+  'PUT /api/backup/parts/:id': ({ request, env, id }) => putImportPart(request, env, id),
+  'POST /api/backup/import': ({ env }) => importTables(env),
 }
 
 async function handle(request: Request, env: Env) {

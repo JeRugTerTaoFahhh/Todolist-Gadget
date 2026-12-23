@@ -80,7 +80,10 @@ function Form({ settings }: { settings: Settings }) {
         </select>
       </Field>
       {problem}
-      <p><Link className="text-button" href="/settings/widget">Widget บน iPhone</Link></p>
+      <div className="more">
+        <Link className="text-button" href="/settings/widget">Widget บน iPhone</Link>
+        <Link className="text-button" href="/settings/backup">สำรองข้อมูล</Link>
+      </div>
       <div className="aside"><button className="text-button" disabled={busy} onClick={() => void submit(logout)}>ออกจากระบบ</button></div>
     </div>
   )

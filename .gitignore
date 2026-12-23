@@ -7,3 +7,4 @@ dist/
 .DS_Store
 .impeccable/config.local.json
 worker-configuration.d.ts
+todolist-gadget-*.json

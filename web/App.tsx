@@ -3,6 +3,7 @@ import type { Settings } from '../shared/api'
 import { Icon, type IconName } from './art'
 import { refresh, useResource, useSignedIn } from './api'
 import { applyLook } from './look'
+import { BackupPage } from './pages/BackupPage'
 import { Bag } from './pages/Bag'
 import { History } from './pages/History'
 import { Login } from './pages/Login'
@@ -42,6 +43,7 @@ function pageFor(path: string): ReactNode {
     case '/bag': return <Bag />
     case '/history': return <History />
     case '/settings/widget': return <WidgetSetup />
+    case '/settings/backup': return <BackupPage />
     case '/settings': return <SettingsPage />
     default: return <><Title>ไม่พบหน้านี้</Title><p><Link href="/">กลับไปหน้าวันนี้</Link></p></>
   }

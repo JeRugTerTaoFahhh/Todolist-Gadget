@@ -22,6 +22,7 @@ export async function signIn() {
   expect(response.status).toBe(200)
   const cookie = response.headers.get('Set-Cookie')!.split(';')[0]!
   const web = (method: string, path: string, { body, headers }: Options = {}) => send(method, path, { body, headers: { Cookie: cookie, ...headers } })
+  const raw = (path: string, init: RequestInit = {}) => exports.default.fetch(`https://todo.test${path}`, { ...init, headers: { Cookie: cookie, ...init.headers as Record<string, string> } })
   const read = async <T>(method: string, path: string, body?: unknown) => {
     const reply = await web(method, path, { body })
     expect(reply.status, await reply.clone().text()).toBeLessThan(300)
@@ -40,7 +41,7 @@ export async function signIn() {
     return reply.json<{ completionId: number; points: number; balance: number; repeated: boolean }>()
   }
   return {
-    cookie, web, read, completeWith, board, complete,
+    cookie, web, raw, read, completeWith, board, complete,
     quest: (fields: Record<string, unknown>) => read<Quest>('POST', '/api/quests', { name: 'ภารกิจ', ...fields }),
     reward: (fields: Record<string, unknown>) => read<Reward>('POST', '/api/rewards', { name: 'รางวัล', ...fields }),
     redeem: (rewardId: number, key: string = crypto.randomUUID()) =>
