@@ -211,3 +211,17 @@ test('the lock screen keeps the system font', async () => {
   await addQuests(5)
   expect((await run({ family: 'accessoryRectangular' }, true)).texts).toEqual(['เหลือ 1 ภารกิจ', 'ข้อ 1'])
 })
+
+const listHeight = async (family: string) => {
+  const { all } = await run({ family }, true)
+  const list = all.find(({ kids }) => kids.some(({ action }) => action?.id.startsWith('complete')))!
+  return list.kids.reduce((sum, { size, imageSize }) => sum + ((size ?? imageSize) as { height: number } | undefined ?? { height: 0 }).height, 0)
+}
+
+test('decoration never makes the list taller than its rows', async () => {
+  await addQuests(5)
+  expect(await listHeight('medium')).toBe(3 * 44)
+  expect(await listHeight('large')).toBeLessThanOrEqual(6 * 44)
+  await addQuests(5, 5)
+  expect(await listHeight('large')).toBeLessThanOrEqual(6 * 44)
+})

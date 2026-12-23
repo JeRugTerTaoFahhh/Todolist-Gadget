@@ -989,10 +989,42 @@ function widgetWidth(family) {
   return Math.floor(narrow * (family === 'small' ? 0.39 : 0.845))
 }
 
-function addJar(parent, summary, width) {
-  const image = parent.addImage(jarImage(summary, width))
+const GLINT = 'M12 1C12.8 8 16 11.2 23 12C16 12.8 12.8 16 12 23C11.2 16 8 12.8 1 12C8 11.2 11.2 8 12 1Z'
+/** Shape, distance from the right edge, height as a share of the box, size, strength. Each row takes the next set. */
+const SPRINKLES = [
+  [['glint', 16, 0.34, 13, 0.75], ['dot', 34, 0.72, 4, 0.5], ['star', 54, 0.36, 10, 0.4], ['dot', 76, 0.2, 3, 0.45], ['glint', 92, 0.7, 8, 0.5], ['dot', 122, 0.42, 4, 0.35], ['star', 150, 0.68, 9, 0.35], ['glint', 176, 0.3, 9, 0.4]],
+  [['dot', 12, 0.24, 4, 0.5], ['star', 26, 0.68, 11, 0.45], ['glint', 48, 0.3, 9, 0.6], ['dot', 66, 0.78, 5, 0.35], ['dot', 88, 0.34, 3, 0.5], ['glint', 112, 0.66, 12, 0.45], ['star', 142, 0.28, 9, 0.35], ['dot', 168, 0.7, 4, 0.4]],
+  [['glint', 14, 0.7, 9, 0.6], ['star', 32, 0.26, 9, 0.4], ['dot', 46, 0.62, 5, 0.4], ['glint', 70, 0.46, 13, 0.55], ['dot', 98, 0.76, 3, 0.5], ['star', 120, 0.3, 10, 0.35], ['dot', 146, 0.6, 5, 0.35], ['glint', 172, 0.66, 9, 0.4]],
+]
+const BESIDE_JAR = [['glint', 8, 0.14, 11, 0.8], ['dot', 5, 0.5, 4, 0.5], ['star', 28, 0.3, 12, 0.5], ['dot', 38, 0.62, 5, 0.45], ['glint', 16, 0.76, 9, 0.6], ['dot', 44, 0.12, 3, 0.5]]
+
+/** Glints, dots and stars for an empty space. Shapes that would not fit whole are left out. */
+function addSprinkles(parent, width, height, sprinkles, color) {
+  const context = canvas(width, height)
+  for (const [shape, right, down, size, strength] of sprinkles) {
+    const left = width - right - size / 2
+    const top = down * height - size / 2
+    if (left < 0 || right < size / 2) continue
+    context.setFillColor(new Color('#ffffff', strength))
+    if (shape === 'dot') {
+      context.fillEllipse(new Rect(left, top, size, size))
+    } else {
+      const place = (x, y) => [x + left * 24 / size, y + top * 24 / size]
+      context.addPath(trace(shape === 'star' ? SHAPES.star.body : GLINT, size / 24, place))
+      context.fillPath()
+    }
+  }
+  const image = parent.addImage(context.getImage())
+  image.imageSize = new Size(width, height)
+  image.tintColor = color('accentText')
+}
+
+/** The jar, with sprinkles in what is left of the room beside it. */
+function addJar(parent, summary, width, room = 0, color) {
+  const row = room > width ? parent.addStack() : parent
+  const image = row.addImage(jarImage(summary, width))
   image.imageSize = new Size(width, width * 0.95)
-  return image
+  if (room > width) addSprinkles(row, room - width, Math.floor(width * 0.95), BESIDE_JAR, color)
 }
 
 function addBalance(parent, { balance, appearance }, size, color, width) {
@@ -1036,7 +1068,7 @@ function addStatus(parent, { summary, problem }, color, withName, width) {
   else if (!notice && summary.goal) addText(parent, goalText(summary, withName), 13, { color: color('quiet'), lines: withName ? 2 : 1, width })
 }
 
-function addQuest(list, quest, { appearance }, icon, color, height, width) {
+function addQuest(list, quest, { appearance }, icon, color, height, width, index) {
   const row = list.addStack()
   row.size = new Size(0, height)
   row.centerAlignContent()
@@ -1049,6 +1081,9 @@ function addQuest(list, quest, { appearance }, icon, color, height, width) {
   const line = { least: 1, rise: 1080, drop: 480 }
   addText(row, quest.name, 17, { ...line, color: color(quest.done ? 'quiet' : 'ink'), width: width - 30 - pointsWidth })
   row.addSpacer()
+  const name = placeText(quest.name)
+  const free = name ? Math.floor(width - 30 - pointsWidth - widthOf(name) * 0.017 - 8) : 0
+  if (free >= 18) addSprinkles(row, free, height, SPRINKLES[index % 3], color)
   // A fixed width, or a long name squeezes the number until it is cut.
   const points = row.addStack()
   points.size = new Size(pointsWidth, 0)
@@ -1064,15 +1099,18 @@ function addQuests(parent, summary, most, color, width, height = ROW) {
   const list = parent.addStack()
   list.layoutVertically()
   if (shown.length === 0) {
+    addSprinkles(list, Math.floor(width), ROW, SPRINKLES[0], color)
     list.addSpacer()
     addText(list, summary.quests.length ? 'วันนี้หมดแล้ว' : 'วันนี้ยังว่าง', 18, { bold: true, color: color('ink'), width })
     if (!summary.quests.length) addText(list, 'แตะเพื่อเพิ่มภารกิจในเว็บ', 13, { color: color('quiet'), width })
     list.addSpacer()
-    list.addStack().addSpacer()
+    addSprinkles(list, Math.floor(width), ROW, SPRINKLES[2], color)
     return
   }
   const icon = pieceImage(summary.appearance.item, 22)
-  shown.slice(0, most).forEach((quest) => addQuest(list, quest, summary, icon, color, height, width))
+  shown.slice(0, most).forEach((quest, index) => addQuest(list, quest, summary, icon, color, height, width, index))
+  // Rows can be taller than ROW, so count height rather than rows, or the jar below is pushed out.
+  for (let index = shown.length; shown.length * height + (index - shown.length + 1) * ROW <= most * ROW; index++) addSprinkles(list, Math.floor(width), ROW, SPRINKLES[index % 3], color)
   list.addSpacer()
 }
 
@@ -1080,7 +1118,7 @@ function buildSmall(widget, loaded, color) {
   const width = widgetWidth('small') - 28
   const { summary, problem } = loaded
   widget.setPadding(12, 14, 12, 14)
-  addJar(widget, summary, 72)
+  addJar(widget, summary, 72, width, color)
   widget.addSpacer()
   addBalance(widget, summary, 26, color, width)
   const text = problem ? staleText(summary) : goalText(summary, true)
@@ -1095,7 +1133,7 @@ function buildMedium(widget, loaded, color) {
   side.size = new Size(92, 0)
   side.layoutVertically()
   side.addSpacer()
-  addJar(side, summary, currentNotice() ? 54 : 78)
+  addJar(side, summary, currentNotice() ? 54 : 78, 92, color)
   side.addSpacer(4)
   addBalance(side, summary, 22, color, 92)
   addStatus(side, loaded, color, false, 92)

@@ -71,7 +71,7 @@ export function createScriptable(send: Send, screenHeight = 844) {
     const shown: { widget: Element | null; alerts: string[] } = { widget: null, alerts: [] }
     class Color {
       hex: string
-      constructor(hex: string) {
+      constructor(hex: string, readonly alpha = 1) {
         if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`bad color ${hex}`)
         this.hex = hex
       }
@@ -106,12 +106,13 @@ export function createScriptable(send: Send, screenHeight = 844) {
       private fillColor = ''
       private strokeColor = ''
       private lineWidth = 1
-      setFillColor(color: Color) { this.fillColor = color.hex }
+      setFillColor(color: Color) { this.fillColor = color.alpha === 1 ? color.hex : `${color.hex}" fill-opacity="${color.alpha}` }
       setStrokeColor(color: Color) { this.strokeColor = color.hex }
       setLineWidth(width: number) { this.lineWidth = width }
       addPath(path: Path) { this.path = path.d }
       fillPath() { this.shapes += `<path d="${this.path}" fill="${this.fillColor}"/>` }
       strokePath() { this.shapes += `<path d="${this.path}" fill="none" stroke="${this.strokeColor}" stroke-width="${this.lineWidth}"/>` }
+      fillEllipse({ x, y, width, height }: Rect) { this.shapes += `<ellipse cx="${x + width / 2}" cy="${y + height / 2}" rx="${width / 2}" ry="${height / 2}" fill="${this.fillColor}"/>` }
       fillRect({ x, y, width, height }: Rect) { this.shapes += `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${this.fillColor}"/>` }
       getImage() { return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size.width} ${this.size.height}">${this.shapes}</svg>`, pieces: this.shapes.split('fill="#').length - 1 } }
     }
