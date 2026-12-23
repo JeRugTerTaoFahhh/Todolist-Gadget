@@ -203,7 +203,7 @@ function palette({ colors, appearance: { mode } }) {
 
 function addText(parent, text, size, { bold = false, color, lines = 1 } = {}) {
   const element = parent.addText(text)
-  element.font = bold ? Font.semiboldSystemFont(size) : Font.systemFont(size)
+  element.font = bold ? Font.boldRoundedSystemFont(size) : Font.mediumRoundedSystemFont(size)
   if (color) element.textColor = color
   element.lineLimit = lines
   element.minimumScaleFactor = 0.7

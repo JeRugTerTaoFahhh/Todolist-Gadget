@@ -150,7 +150,7 @@ export function createScriptable(send: Send, screenHeight = 844) {
     const stubs = {
       Color, Size, Point, Rect, Path, DrawContext, Alert: ScriptableAlert, Request: ScriptableRequest, DateFormatter,
       ListWidget: function () { return element('widget') },
-      Font: { systemFont: font(400), semiboldSystemFont: font(600) },
+      Font: { mediumRoundedSystemFont: font(500), boldRoundedSystemFont: font(700) },
       SFSymbol: { named: (symbol: string) => ({ image: { symbol } }) },
       Device: { screenSize: () => new Size(390, screenHeight) },
       FileManager: {
