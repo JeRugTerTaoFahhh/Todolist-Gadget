@@ -40,8 +40,17 @@
 - `worker/quests.ts`, `rewards.ts`, `overview.ts`, `settings.ts`, `auth.ts` ส่วน `index.ts` มีแค่ตาราง route
 - route ของ widget อยู่ใน `widgetRoutes` เท่านั้น ห้ามเพิ่มคำสั่งแลก ลบ หรือแก้
 
+## โครงสร้างฝั่งเว็บ
+
+- `shared/` ชนิดข้อมูลของ API และการคำนวณสี ใช้ทั้งเว็บและ Worker
+- `web/` React ไม่มี router หรือ state library เพิ่ม `api.ts` เก็บ cache ต่อ path และโหลดใหม่เมื่อกลับมาเปิดแอป
+- เว็บไม่คำนวณยอดเอง หลังทุกคำสั่งให้โหลดจาก API ใหม่
+- `public/sw.js` เก็บเฉพาะตัวแอป ไม่เก็บข้อมูลจาก API
+- `design/` เป็นงานต้นแบบเก่า ไม่ใช่โค้ดที่ใช้จริง
+
 ## เรื่องที่ตัดสินใจแล้ว
 
+- ไม่ใช้ `@cloudflare/vite-plugin` เพราะรุ่น 2 ไม่อ่าน `wrangler.jsonc` ให้ Vite สร้างลง `dist` แล้ว Wrangler เสิร์ฟ
 - widget ใช้ปุ่ม `setAction` อย่างเดียว ไม่ทำวิธีลิงก์ (เจ้าของอนุมัติ 2026-12-23)
 - Idempotency-Key ของการทำเสร็จคือ `quest:<questId>:<occurrenceDate>:<attempt>` ส่วนการแลกใช้ค่าสุ่มต่อการกดหนึ่งครั้ง
 - ภารกิจครั้งเดียวใช้วันที่สร้างเป็น `occurrence_date` ค้างได้จนกว่าจะทำ ส่วนกำหนดส่งของภารกิจที่ซ้ำคือวันสุดท้ายที่ยังซ้ำ
@@ -77,7 +86,8 @@
 ## คำสั่ง
 
 - `npm test`, `npm run typecheck`, `npm run lint`
-- รันในเครื่อง: `npm run password` (ครั้งแรก), `npm run db:local`, `npm run dev`
+- รันในเครื่อง: `npm run password` (ครั้งแรก), `npm run db:local`, `npm run dev` แล้วเปิด http://localhost:8787
+- แก้หน้าเว็บแบบเห็นผลทันที: เปิด `npm run dev` ค้างไว้ แล้วรัน `npm run dev:web` อีกหน้าต่าง
 - test ของงานทดลอง: `npm run spike:test`
 - งานทดลองเฟส 1 อยู่ใน `spike/` ดูขั้นตอนใน `spike/README.md`
 
