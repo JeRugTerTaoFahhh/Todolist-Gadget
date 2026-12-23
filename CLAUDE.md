@@ -52,7 +52,9 @@
 
 ## Widget
 
-- `widget/Todolist-Gadget.js` ไฟล์เดียว ไม่มี dependency รูปทรงใน `SHAPES` แปลงมาจาก `web/art.tsx` และการเรียงโหลตาม `web/Jar.tsx` แก้ที่ใดต้องแก้ทั้งคู่
+- `widget/Todolist-Gadget.js` ไฟล์เดียว ไม่มี dependency ตอนรัน รูปทรงใน `SHAPES` แปลงมาจาก `web/art.tsx` และการเรียงโหลตาม `web/Jar.tsx` แก้ที่ใดต้องแก้ทั้งคู่
+- ตัวหนังสือบนหน้าจอโฮมวาดจากเส้นใน `GLYPHS` ซึ่งสร้างด้วย `node scripts/widget-font.mjs` (ห้ามแก้มือ) สคริปต์นี้เทียบตำแหน่งสระและวรรณยุกต์กับฟอนต์จริงทุกแบบ ถ้าแก้ส่วน `Text in Mitr` ให้รันใหม่
+- ตัวหนังสือที่วาดเป็นรูป VoiceOver อ่านไม่ได้ แถวภารกิจจึงต้องมีชื่อใน `setAction`
 - `test/widget.test.ts` รัน script จริงกับ API จริงผ่าน `test/scriptable.ts` ซึ่ง error เมื่อเรียกคำสั่งที่ตัวจำลองไม่รู้จัก ก่อนเพิ่มคำสั่งใหม่ให้เช็กเอกสาร Scriptable
 - ขั้นตอนทดสอบบน iPhone อยู่ใน `widget/README.md`
 

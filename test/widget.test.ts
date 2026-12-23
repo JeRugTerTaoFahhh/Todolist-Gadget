@@ -8,11 +8,11 @@ let online: boolean
 let sent: { url: string; headers: Record<string, string> }[]
 let phone: ReturnType<typeof createScriptable>
 
-async function run(options: Run) {
+async function run(options: Run, drawn = false) {
   const { stubs, shown } = phone.globals(options)
   for (const [name, value] of Object.entries(stubs)) vi.stubGlobal(name, value)
   try {
-    await import(/* @vite-ignore */ `../widget/Todolist-Gadget.js?run=${crypto.randomUUID()}`)
+    await import(/* @vite-ignore */ `../widget/Todolist-Gadget.js?run=${crypto.randomUUID()}${drawn ? '&drawn' : ''}`)
   } finally {
     vi.unstubAllGlobals()
   }
@@ -23,6 +23,7 @@ async function run(options: Run) {
     refreshAt: (shown.widget?.refreshAfterDate as Date | undefined)?.getTime(),
     texts: all.flatMap(({ text }) => text ?? []),
     actions: all.flatMap(({ action }) => action?.id ?? []),
+    all,
     images: all.flatMap(({ image }) => image ?? []) as { pieces?: number; symbol?: string }[],
   }
 }
@@ -184,4 +185,29 @@ test('first run takes the copied token, checks it and clears the clipboard', asy
   expect((await run({ answers: [{ choice: 0 }] })).alerts[1]).toContain('เชื่อมต่อแล้ว')
   expect(phone.device.keychain.get('todolist-gadget-token')).toBe(token)
   expect(phone.device.clipboard).toBe('')
+})
+
+test('home screen text is drawn in Mitr, tinted, and inside the widget', async () => {
+  await web.quest({ name: 'อ่านหนังสือภาษาอังกฤษก่อนนอนอย่างน้อยหนึ่งบททุกคืน', points: 500, repeat: 'daily' })
+  await web.quest({ name: 'น้ำ ปี่ ฟื้น ญู (Project #1)', points: 5, repeat: 'daily' })
+  for (const [family, width] of [['small', 158], ['medium', 338], ['large', 338]] as const) {
+    const { all, texts } = await run({ family }, true)
+    expect(texts).toEqual([])
+    const drawn = all.filter(({ kind, tintColor }) => kind === 'image' && tintColor)
+    expect(drawn.length).toBeGreaterThanOrEqual(2)
+    for (const row of all.filter(({ action }) => action)) {
+      const used = row.kids.reduce((sum, { imageSize, size, length }) => sum + ((imageSize ?? size) as { width: number } | undefined ?? { width: length ?? 0 }).width, 0)
+      expect(used).toBeLessThanOrEqual(width - (family === 'medium' ? 132 : 32))
+    }
+  }
+})
+
+test('text with an emoji is left to iOS instead of losing a character', async () => {
+  await web.quest({ name: 'วิ่ง 🏃', points: 5, repeat: 'daily' })
+  expect((await run({ family: 'medium' }, true)).texts).toEqual(['วิ่ง 🏃'])
+})
+
+test('the lock screen keeps the system font', async () => {
+  await addQuests(5)
+  expect((await run({ family: 'accessoryRectangular' }, true)).texts).toEqual(['เหลือ 1 ภารกิจ', 'ข้อ 1'])
 })

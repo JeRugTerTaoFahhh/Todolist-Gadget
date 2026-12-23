@@ -90,6 +90,7 @@ export function createScriptable(send: Send, screenHeight = 844) {
       move({ x, y }: Point) { this.d += `M${x} ${y}` }
       addLine({ x, y }: Point) { this.d += `L${x} ${y}` }
       addCurve(to: Point, a: Point, b: Point) { this.d += `C${a.x} ${a.y} ${b.x} ${b.y} ${to.x} ${to.y}` }
+      addQuadCurve(to: Point, control: Point) { this.d += `Q${control.x} ${control.y} ${to.x} ${to.y}` }
       closeSubpath() { this.d += 'Z' }
       addRoundedRect({ x, y, width, height }: Rect, r: number) {
         this.d += `M${x + r} ${y}h${width - 2 * r}a${r} ${r} 0 0 1 0 ${2 * r}h${2 * r - width}a${r} ${r} 0 0 1 0 ${-2 * r}Z`

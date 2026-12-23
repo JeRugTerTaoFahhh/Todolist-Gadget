@@ -10,7 +10,12 @@ export default defineConfig({
   plugins: [
     {
       name: 'widget-server',
-      transform: (code, id) => id.includes('/widget/Todolist-Gadget.js') ? code.replace("const SERVER = ''", "const SERVER = 'https://todo.test'") : undefined,
+      // Without outlines the widget falls back to text elements, which tests can read. ?drawn keeps the outlines.
+      transform: (code, id) => {
+        if (!id.includes('/widget/Todolist-Gadget.js')) return
+        const served = code.replace("const SERVER = ''", "const SERVER = 'https://todo.test'")
+        return id.includes('drawn') ? served : served.replace(/const GLYPHS = \{[\s\S]*?\n\}\n/, 'const GLYPHS = {}\n')
+      },
     },
     cloudflareTest(async () => ({
       wrangler: { configPath: './wrangler.jsonc' },
