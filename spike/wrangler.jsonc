@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "todolist-gadget-trial",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "secrets": { "required": ["WIDGET_TOKEN"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "todolist-gadget-trial", "migrations_dir": "migrations" }]
+}

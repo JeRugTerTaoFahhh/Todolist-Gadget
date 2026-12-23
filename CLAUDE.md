@@ -53,9 +53,15 @@
 - แอปรุ่น 1.8.5 ต้องใช้ iOS 17 ขึ้นไป
 - `WidgetStack.url` ใช้ได้เฉพาะ medium และ large ส่วน small มีจุดแตะเดียว
 - `addButton(title, { id })` รัน script ใน widget แล้วโหลด widget ใหม่ อ่านค่าจาก `args.widgetAction.id` ต้องใช้ iOS 17 ขึ้นไป เอกสารไม่ได้บอกวิธีปรับหน้าตาปุ่ม **ยังไม่ได้ทดสอบบนเครื่องจริง**
+- `WidgetStack.setAction(title, { id })` ทำให้ทั้ง stack เป็นปุ่มโดยใช้เนื้อหาใน stack เป็นหน้าตา อ่านค่าแบบเดียวกัน iOS 17 ขึ้นไป เฟส 1 ทดลองวิธีนี้เทียบกับ `stack.url` **ยังไม่ได้ทดสอบบนเครื่องจริง**
 - `refreshAfterDate` เป็นเวลาเร็วที่สุด ไม่ใช่เวลาที่รับประกัน
 - เอกสารเตือนว่า widget มีหน่วยความจำจำกัด ใช้มากไปจะล่ม
 - Token เก็บใน `Keychain` และส่งใน header เท่านั้น
+
+## คำสั่ง
+
+- `npm test`, `npm run typecheck`
+- งานทดลองเฟส 1 อยู่ใน `spike/` ดูขั้นตอนใน `spike/README.md`
 
 ## Skill
 
