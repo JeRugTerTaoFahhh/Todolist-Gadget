@@ -1,9 +1,12 @@
 // Only the app shell is cached. Points and quests always come from the server,
 // so an offline launch says it is offline instead of showing old numbers as current.
-const CACHE = 'shell-v1'
+const CACHE = 'shell-v2'
 
 self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  for (const name of await caches.keys()) if (name !== CACHE) await caches.delete(name)
+  await self.clients.claim()
+})()))
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import * as fontkit from 'fontkit'
 
 const root = new URL('..', import.meta.url)
-const open = (name) => fontkit.create(fs.readFileSync(new URL(`node_modules/@fontsource/itim/files/itim-${name}-400-normal.woff2`, root)))
+const open = (name) => fontkit.create(fs.readFileSync(new URL(`public/fonts/itim-${name}-400.woff2`, root)))
 const thai = open('thai')
 const latin = open('latin')
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i))
