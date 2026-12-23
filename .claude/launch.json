@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "phase-0-design", "runtimeExecutable": "npx", "runtimeArgs": ["-y", "http-server@14", "design/phase-0", "-p", "4180", "-c-1", "-a", "127.0.0.1"], "port": 4180 }
+  ]
+}
