@@ -5,5 +5,5 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "secrets": { "required": ["PASSWORD_HASH"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "todolist-gadget", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "todolist-gadget", "migrations_dir": "migrations", "database_id": "7b96c7f0-0ad6-438d-9443-e83e2b70192a" }]
 }
