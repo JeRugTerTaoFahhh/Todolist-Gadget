@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
+import type { WidgetSummary } from '../shared/api'
 import { beforeEach, expect, it } from 'vitest'
-import { at, freshDatabase, PASSWORD, send, signIn, type Summary } from './helpers'
+import { at, freshDatabase, PASSWORD, send, signIn } from './helpers'
 
 beforeEach(freshDatabase)
 const login = (password: string, ip = '1.1.1.1') => send('POST', '/api/login', { body: { password }, headers: { 'CF-Connecting-IP': ip } })
@@ -66,8 +67,8 @@ it('limits the widget token to reading, completing and a five-minute undo', asyn
   }
   expect((await widget('POST', '/api/widget/redeem', {})).status).toBe(404)
 
-  const summary = await (await widget('GET', '/api/widget/summary')).json<Summary>()
-  expect(summary).toMatchObject({ balance: 0, remaining: 1, appearance: { item: 'candy' }, day: '2026-12-23' })
+  const summary = await (await widget('GET', '/api/widget/summary')).json<WidgetSummary>()
+  expect(summary).toMatchObject({ balance: 0, remaining: 1, appearance: { item: 'candy' }, colors: { light: { ground: '#eef5f2' } }, day: '2026-12-23' })
   const occurrence = { questId: id, occurrenceDate: '2026-12-23', attempt: 1 }
   expect((await widget('POST', '/api/widget/complete', occurrence, 'other')).status).toBe(400)
   const done = await widget('POST', '/api/widget/complete', occurrence, `quest:${id}:2026-12-23:1`)

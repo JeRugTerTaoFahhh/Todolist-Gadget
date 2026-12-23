@@ -1,14 +1,10 @@
 import { applyD1Migrations, reset, type D1Migration } from 'cloudflare:test'
 import { env, exports } from 'cloudflare:workers'
 import { expect, vi } from 'vitest'
-import type { dashboard, widgetSummary } from '../worker/overview'
-import type { Quest } from '../worker/quests'
-import type { Reward } from '../worker/rewards'
+import type { Dashboard, Quest, Reward } from '../shared/api'
 
 export const PASSWORD = 'correct horse battery'
 export const NOON = new Date('2026-12-23T12:00:00+07:00') // a Wednesday
-export type Dashboard = Awaited<ReturnType<typeof dashboard>>
-export type Summary = Awaited<ReturnType<typeof widgetSummary>>
 type Options = { body?: unknown; headers?: Record<string, string> }
 
 export const at = (time: string) => vi.setSystemTime(new Date(time))

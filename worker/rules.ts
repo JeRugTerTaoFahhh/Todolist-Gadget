@@ -1,4 +1,5 @@
-export type Repeat = 'once' | 'daily' | 'weekly'
+import type { Repeat } from '../shared/api'
+
 export type Schedule = { repeat: Repeat; weekdays: number; startsOn: string; dueOn: string | null }
 
 const DAY = 86_400_000

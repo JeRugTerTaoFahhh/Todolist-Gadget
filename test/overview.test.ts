@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest'
-import type { HistoryEntry } from '../worker/overview'
+import type { HistoryEntry } from '../shared/api'
 import { at, freshDatabase, signIn, type Web } from './helpers'
 
 let web: Web

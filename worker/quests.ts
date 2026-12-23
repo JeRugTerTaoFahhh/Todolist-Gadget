@@ -1,22 +1,13 @@
+import type { Completion, Occurrence, Quest, TodayQuest } from '../shared/api'
 import { ApiError, boolean, date, integer, oneOf, optionalText, readFields, text, violates, type Fields } from './http'
-import { occurrenceOn, type Repeat } from './rules'
-import { loadToday, type Today } from './settings'
+import { occurrenceOn } from './rules'
+import { loadSettings, loadToday, type Today } from './settings'
 
 const COLUMNS = `id, name, note, points, repeat, weekdays, due_on AS dueOn, category, position,
   starts_on AS startsOn, done_on AS doneOn, archived_at IS NOT NULL AS archived`
 
-type QuestRow = {
-  id: number; name: string; note: string | null; points: number; repeat: Repeat; weekdays: number
-  dueOn: string | null; category: string | null; position: number; startsOn: string; doneOn: string | null; archived: number
-}
-export type Quest = Omit<QuestRow, 'archived'> & { archived: boolean }
+type QuestRow = Omit<Quest, 'archived'> & { archived: number }
 const toQuest = (row: QuestRow): Quest => ({ ...row, archived: row.archived === 1 })
-
-export type Occurrence = { questId: number; occurrenceDate: string; attempt: number }
-export type TodayQuest = Occurrence & {
-  name: string; note: string | null; points: number; category: string | null; repeat: Repeat; dueOn: string | null
-  done: boolean; completionId: number | null
-}
 
 export const occurrenceKey = (o: Occurrence) => `quest:${o.questId}:${o.occurrenceDate}:${o.attempt}`
 
@@ -143,7 +134,7 @@ export async function readOccurrence(request: Request): Promise<Occurrence> {
   return occurrence
 }
 
-export async function completeQuest(request: Request, env: Env) {
+export async function completeQuest(request: Request, env: Env): Promise<Completion> {
   const occurrence = await readOccurrence(request)
   const { questId, occurrenceDate, attempt } = occurrence
   const { day, now } = await loadToday(env)
@@ -206,5 +197,6 @@ export async function undoCompletion(env: Env, id: number, completedAfter = 0) {
 export async function shortOfPoints(env: Env, error: unknown, needed: number, prefix: string) {
   if (!violates(error, 'points_not_negative')) return error
   const missing = needed - await readBalance(env)
-  return new ApiError(409, `${prefix} ขาดอีก ${missing} แต้ม`, { missing })
+  const { unit } = (await loadSettings(env)).appearance
+  return new ApiError(409, `${prefix} ขาดอีก ${missing} ${unit}`, { missing })
 }

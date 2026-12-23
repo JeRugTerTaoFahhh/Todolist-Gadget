@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, expect, it } from 'vitest'
-import type { Reward } from '../worker/rewards'
+import type { Reward } from '../shared/api'
 import { at, cached, freshDatabase, signIn, type Web } from './helpers'
 
 let web: Web

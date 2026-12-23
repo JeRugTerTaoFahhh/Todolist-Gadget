@@ -1,3 +1,4 @@
+import type { Redemption, Reward, RewardList } from '../shared/api'
 import { ApiError, integer, optionalText, readFields, text, violates, type Fields } from './http'
 import { readBalance, shortOfPoints } from './quests'
 import { addDays, AVERAGE_WINDOW, dailyAverage } from './rules'
@@ -5,10 +6,6 @@ import { loadToday, type Today } from './settings'
 
 const COLUMNS = `id, name, price, icon, note, stock, position,
   (SELECT updated_at FROM reward_images WHERE reward_id = rewards.id) AS imageVersion`
-export type Reward = {
-  id: number; name: string; price: number; icon: string | null; note: string | null; stock: number | null
-  position: number; imageVersion: number | null
-}
 const MAX_PRICE = 1_000_000
 const MAX_IMAGE = 300_000
 const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
@@ -28,7 +25,7 @@ async function averagePerDay(env: Env, { day }: Today) {
 }
 const daysFor = (price: number, average: number | null) => average === null ? null : Math.ceil(price / average)
 
-export async function listRewards(env: Env) {
+export async function listRewards(env: Env): Promise<RewardList> {
   const today = await loadToday(env)
   const [{ results }, average] = await Promise.all([
     env.DB.prepare(`SELECT ${COLUMNS} FROM rewards WHERE deleted_at IS NULL ORDER BY position, id`).all<Reward>(),
@@ -146,12 +143,12 @@ export async function redeem(request: Request, env: Env) {
   return { redemptionId: saved.id, price: saved.price, balance: await readBalance(env) }
 }
 
-type Redemption = { id: number; rewardId: number; name: string; price: number; redeemedAt: number; usedAt: number | null }
-
 export async function listBag(env: Env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, reward_id AS rewardId, reward_name AS name, price, redeemed_at AS redeemedAt, used_at AS usedAt
-     FROM redemptions WHERE refunded_at IS NULL ORDER BY redeemed_at DESC, id DESC LIMIT 200`,
+    `SELECT b.id, b.reward_id AS rewardId, b.reward_name AS name, b.price, r.icon, i.updated_at AS imageVersion,
+       b.redeemed_at AS redeemedAt, b.used_at AS usedAt
+     FROM redemptions b JOIN rewards r ON r.id = b.reward_id LEFT JOIN reward_images i ON i.reward_id = b.reward_id
+     WHERE b.refunded_at IS NULL ORDER BY b.redeemed_at DESC, b.id DESC LIMIT 200`,
   ).all<Redemption>()
   return { items: results }
 }

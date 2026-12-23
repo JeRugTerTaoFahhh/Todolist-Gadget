@@ -1,19 +1,20 @@
 import { ApiError, boolean, integer, oneOf, readFields, text, type Fields } from './http'
+import type { Appearance, Settings } from '../shared/api'
+import { PALETTE_IDS, PALETTES } from '../shared/theme'
 import { dayEndsAt, dayOf, isTimezone } from './rules'
 
-export const DEFAULT_APPEARANCE = {
-  accent: '#cf3160',
-  mode: 'system' as 'system' | 'light' | 'dark',
-  item: 'candy' as 'candy' | 'star' | 'button' | 'leaf',
+const DEFAULT_APPEARANCE: Appearance = {
+  palette: 'mint',
+  accent: PALETTES.mint.accent,
+  mode: 'system',
+  item: 'candy',
   unit: 'แต้ม',
-  corners: 'round' as 'round' | 'soft' | 'square',
-  density: 'airy' as 'airy' | 'compact',
+  corners: 'round',
+  density: 'airy',
   sound: true,
   showLevel: true,
   showStreak: true,
 }
-export type Appearance = typeof DEFAULT_APPEARANCE
-export type Settings = { timezone: string; dayStart: number; appearance: Appearance; goalRewardId: number | null }
 
 export async function loadSettings(env: Env): Promise<Settings> {
   const row = await env.DB.prepare(
@@ -33,6 +34,7 @@ export async function loadToday(env: Env): Promise<Today> {
 }
 
 const appearanceFields: { [K in keyof Appearance]: (value: unknown) => Appearance[K] } = {
+  palette: (value) => oneOf(value, 'ชุดสี', PALETTE_IDS),
   accent: (value) => {
     if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) throw new ApiError(400, 'สีไม่ถูกต้อง')
     return value.toLowerCase()
