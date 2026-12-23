@@ -1,6 +1,6 @@
 // Only the app shell is cached. Points and quests always come from the server,
 // so an offline launch says it is offline instead of showing old numbers as current.
-const CACHE = 'shell-v2'
+const CACHE = 'shell-v3'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
@@ -14,7 +14,10 @@ self.addEventListener('fetch', (event) => {
   const key = request.mode === 'navigate' ? '/' : request
   const fromNetwork = async () => {
     const response = await fetch(request)
-    if (response.ok) await (await caches.open(CACHE)).put(key, response.clone())
+    // A file that is missing, as in the middle of a deploy, is answered with the page itself.
+    // Keeping that in place of a script would leave the app blank on every later visit.
+    const page = response.headers.get('Content-Type')?.includes('text/html')
+    if (response.ok && (key === '/' || !page)) await (await caches.open(CACHE)).put(key, response.clone())
     return response
   }
   const fixed = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')
