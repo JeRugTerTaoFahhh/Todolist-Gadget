@@ -8,6 +8,9 @@ const files = FileManager.local()
 const CACHE = files.joinPath(files.documentsDirectory(), 'todolist-gadget-trial.json')
 const UNDO_WINDOW = 5 * 60 * 1000
 const REFRESH = 15 * 60 * 1000
+// ข้อที่เพิ่งเสร็จค้างที่เดิมก่อน ถ้ารายการเลื่อนทันที การแตะซ้ำจะโดนข้อถัดไป
+const SETTLE = 60 * 1000
+const REPEAT_TAP = 3 * 1000
 
 const ground = Color.dynamic(new Color('#eef5f2'), new Color('#142b25'))
 const ink = Color.dynamic(new Color('#14332c'), new Color('#e6f3ee'))
@@ -39,6 +42,11 @@ async function api(method, path, body, headers = {}) {
   return reply
 }
 
+function settledRecent() {
+  const { recent } = readCache()
+  return recent && Date.now() - recent.at < SETTLE ? recent : { ids: [], at: 0 }
+}
+
 const parseOccurrence = (questId, occurrenceDate, attempt) =>
   ({ questId: Number(questId), occurrenceDate, attempt: Number(attempt) })
 
@@ -49,12 +57,17 @@ function complete(occurrence, mode) {
 const undo = (occurrence) => api('POST', '/api/widget/undo', occurrence)
 
 async function handleWidgetAction(id) {
+  if (id === 'next') {
+    if (Date.now() - settledRecent().at > REPEAT_TAP) writeCache({ recent: null })
+    return
+  }
   const [kind, ...parts] = id.split('|')
   const occurrence = parseOccurrence(...parts)
   try {
     if (kind === 'complete') {
       const result = await complete(occurrence, 'action')
-      writeCache({ notice: { text: `ได้ ${result.points}`, at: Date.now(), occurrence } })
+      const ids = [...new Set([...settledRecent().ids, occurrence.questId])]
+      writeCache({ notice: { text: `ได้ ${result.points}`, at: Date.now(), occurrence }, recent: { ids, at: Date.now() } })
     } else if (kind === 'undo') {
       await undo(occurrence)
       writeCache({ notice: { text: 'ยกเลิกแล้ว', at: Date.now() } })
@@ -113,14 +126,15 @@ function addQuest(list, quest, date, mode) {
   const row = list.addStack()
   row.size = new Size(0, 44)
   row.centerAlignContent()
-  const ring = row.addImage(SFSymbol.named('circle').image)
+  const ring = row.addImage(SFSymbol.named(quest.done ? 'checkmark.circle.fill' : 'circle').image)
   ring.imageSize = new Size(20, 20)
   ring.tintColor = quiet
   row.addSpacer(9)
-  addText(row, quest.name, 15)
+  addText(row, quest.name, 15, { color: quest.done ? quiet : ink })
   row.addSpacer()
   addText(row, String(quest.points), 15, { color: quiet })
-  if (mode === 'link') row.url = runLink(quest, date)
+  if (quest.done) row.setAction(`${quest.name} เสร็จแล้ว แตะเพื่อดูข้อถัดไป`, { id: 'next' })
+  else if (mode === 'link') row.url = runLink(quest, date)
   else row.setAction(`ทำเสร็จ ${quest.name} ${quest.points} แต้ม`, { id: `complete|${quest.id}|${date}|${quest.attempt}` })
 }
 
@@ -135,16 +149,17 @@ function buildWidget(loaded, mode, family) {
     widget.refreshAfterDate = new Date(now + REFRESH)
     return widget
   }
-  widget.refreshAfterDate = new Date(Math.min(now + REFRESH, summary.dayEndsAt))
+  const recent = settledRecent()
+  widget.refreshAfterDate = new Date(Math.min(now + (recent.ids.length ? SETTLE : REFRESH), summary.dayEndsAt))
   const { notice } = readCache()
   const body = widget.addStack()
   addSide(body, loaded, notice && now - notice.at < UNDO_WINDOW ? notice : null, mode)
   body.addSpacer(12)
   const list = body.addStack()
   list.layoutVertically()
-  const open = summary.quests.filter((quest) => !quest.done)
-  if (!open.length) addText(list, 'วันนี้หมดแล้ว', 17, { bold: true })
-  open.slice(0, family === 'large' ? 6 : 3).forEach((quest) => addQuest(list, quest, summary.occurrenceDate, mode))
+  const shown = summary.quests.filter((quest) => !quest.done || recent.ids.includes(quest.id))
+  if (!shown.length) addText(list, 'วันนี้หมดแล้ว', 17, { bold: true })
+  shown.slice(0, family === 'large' ? 6 : 3).forEach((quest) => addQuest(list, quest, summary.occurrenceDate, mode))
   list.addSpacer()
   return widget
 }
@@ -217,7 +232,7 @@ async function showMenu() {
     if (choice === 3) await showReport()
     if (choice === 4) {
       await api('POST', '/api/trial/reset')
-      writeCache({ notice: null })
+      writeCache({ notice: null, recent: null })
       await tell('ล้างแล้ว', 'แต้มกลับเป็น 0')
     }
   } catch (error) {
