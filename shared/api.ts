@@ -1,4 +1,4 @@
-import type { Colors, PaletteId } from './theme'
+import type { Colors, imageColors, PaletteId } from './theme'
 
 export type Repeat = 'once' | 'daily' | 'weekly'
 export type Quest = {
@@ -43,7 +43,7 @@ type Overview = {
   remaining: number; quests: TodayQuest[]; appearance: Appearance
 }
 export type Dashboard = Overview & { upcoming: TodayQuest[]; week: { day: string; points: number }[] }
-export type WidgetSummary = Overview & { colors: { light: Colors; dark: Colors } }
+export type WidgetSummary = Overview & { colors: { light: Colors; dark: Colors }; imageColors: ReturnType<typeof imageColors> }
 
 export type LedgerReason = 'quest' | 'undo' | 'redeem' | 'refund'
 export type HistoryEntry = {

@@ -104,4 +104,11 @@ function build(mode: 'light' | 'dark', { palette, accent: chosen }: ThemeChoice)
   }
 }
 
+/** For pictures that are drawn once and then shown on either ground, as in the iPhone widget. */
+export function imageColors(choice: ThemeChoice) {
+  const { light, dark } = themeColors(choice)
+  const accent = readable(light.accent, [dark.ground], 3, 0.01)
+  return { accent, tint1: lighter(accent, 0.12, 0.8), tint2: lighter(accent, 0.22, 0.55), line: readable(light.line, [dark.ground], 3, 0.01) }
+}
+
 export const themeColors = (choice: ThemeChoice) => ({ light: build('light', choice), dark: build('dark', choice) })

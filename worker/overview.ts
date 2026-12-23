@@ -1,5 +1,5 @@
 import type { Dashboard, Goal, HistoryEntry, HistoryPage, LedgerReason, WidgetSummary } from '../shared/api'
-import { themeColors } from '../shared/theme'
+import { imageColors, themeColors } from '../shared/theme'
 import { ApiError } from './http'
 import { todayQuests } from './quests'
 import { findReward } from './rewards'
@@ -61,7 +61,7 @@ export async function dashboard(env: Env): Promise<Dashboard> {
 
 export async function widgetSummary(env: Env): Promise<WidgetSummary> {
   const { upcoming: _, ...summary } = await overview(env, await loadToday(env))
-  return { ...summary, colors: themeColors(summary.appearance) }
+  return { ...summary, colors: themeColors(summary.appearance), imageColors: imageColors(summary.appearance) }
 }
 
 const FILTERS: Record<string, LedgerReason[]> = {

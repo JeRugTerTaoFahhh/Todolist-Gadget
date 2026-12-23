@@ -8,6 +8,10 @@ const hash = pbkdf2Sync('correct horse battery', Buffer.from(salt, 'hex'), 1000,
 export default defineConfig({
   test: { include: ['test/**/*.test.ts'] },
   plugins: [
+    {
+      name: 'widget-server',
+      transform: (code, id) => id.includes('/widget/Todolist-Gadget.js') ? code.replace("const SERVER = ''", "const SERVER = 'https://todo.test'") : undefined,
+    },
     cloudflareTest(async () => ({
       wrangler: { configPath: './wrangler.jsonc' },
       miniflare: {
