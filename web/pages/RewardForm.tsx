@@ -4,7 +4,7 @@ import { call } from '../api'
 import { DEFAULT_ICON, REWARD_ICONS, RewardArt, RewardIcon } from '../art'
 import { shrink } from '../image'
 import { Choice, Confirm, Field, Loaded, numberOrText, Switch, Title, useLook, useSubmit } from '../parts'
-import { go } from '../router'
+import { go, useUnsaved } from '../router'
 import { say } from '../toast'
 
 const BACK = { href: '/shop', label: 'ร้านรางวัล' }
@@ -34,6 +34,7 @@ function Form({ reward, goalRewardId }: { reward?: Reward; goalRewardId: number 
   const [note, setNote] = useState(reward?.note ?? '')
   const [isGoal, setIsGoal] = useState(reward ? reward.id === goalRewardId : goalRewardId === null)
   const { busy, submit, problem } = useSubmit()
+  useUnsaved([name, price, icon, photo?.url, keepPhoto, limited, stock, note, isGoal])
   const days = useEstimate(price)
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
 

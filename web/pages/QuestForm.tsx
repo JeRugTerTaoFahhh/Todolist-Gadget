@@ -3,7 +3,7 @@ import type { Quest, Repeat } from '../../shared/api'
 import { call } from '../api'
 import { WEEKDAY_NAMES, WEEKDAYS } from '../format'
 import { Choice, Confirm, Field, Loaded, numberOrText, Title, useLook, useSubmit } from '../parts'
-import { go } from '../router'
+import { go, useUnsaved } from '../router'
 import { say } from '../toast'
 
 const BACK = { href: '/quests', label: 'ภารกิจ' }
@@ -33,6 +33,7 @@ function Form({ quest, categories }: { quest?: Quest; categories: string[] }) {
   const [category, setCategory] = useState(quest?.category ?? '')
   const [note, setNote] = useState(quest?.note ?? '')
   const { busy, submit, problem } = useSubmit()
+  useUnsaved([name, points, repeat, weekdays, dueOn, category, note])
 
   const save = async () => {
     const body = { name, points: numberOrText(points), repeat, weekdays, dueOn: dueOn || null, category, note }

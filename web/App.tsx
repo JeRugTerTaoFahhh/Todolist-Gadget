@@ -16,7 +16,7 @@ import { Shop } from './pages/Shop'
 import { Today } from './pages/Today'
 import { WidgetSetup } from './pages/WidgetSetup'
 import { Look, Title } from './parts'
-import { Link, usePath } from './router'
+import { LeaveDialog, Link, usePath } from './router'
 import { setSound } from './sound'
 import { Toast } from './toast'
 
@@ -78,6 +78,7 @@ function SignedIn() {
       </nav>
       <main className={path === '/' ? 'today' : 'page'} key={path}>{pageFor(path)}</main>
       <Toast />
+      <LeaveDialog />
     </div></Look>
   )
 }

@@ -45,6 +45,7 @@
 
 - `shared/` ชนิดข้อมูลของ API และการคำนวณสี ใช้ทั้งเว็บและ Worker
 - `web/` React ไม่มี router หรือ state library เพิ่ม `api.ts` เก็บ cache ต่อ path และโหลดใหม่เมื่อกลับมาเปิดแอป
+- ฟอร์มที่มีหน้าของตัวเองให้เรียก `useUnsaved([...ค่า])` จาก `web/router.tsx` เพื่อถามก่อนออก และเมื่อบันทึกแล้วออกด้วย `go(path, true)` ซึ่งไม่ถาม
 - เว็บไม่คำนวณยอดเอง หลังทุกคำสั่งให้โหลดจาก API ใหม่
 - `public/sw.js` เก็บเฉพาะตัวแอป ไม่เก็บข้อมูลจาก API
 - `web/pages/WidgetSetup.tsx` ใส่ที่อยู่เว็บลงใน `widget/Todolist-Gadget.js` ตอนคัดลอก ห้ามเปลี่ยนรูปบรรทัด `const SERVER = ''`
