@@ -31,7 +31,23 @@
 - trigger ที่ `RAISE(ABORT)` เมื่อมีการ `UPDATE` หรือ `DELETE` แถวใน `ledger`
 - partial unique index สำหรับ completion ที่ยังไม่ยกเลิก และ unique `idempotency_key`
 
-ต้องพิสูจน์ด้วย test ในเฟส 2
+พิสูจน์แล้วใน `test/ledger.test.ts`, `test/quests.test.ts`, `test/rewards.test.ts`
+
+## โครงสร้างฝั่งเซิร์ฟเวอร์
+
+- `migrations/` schema และ trigger
+- `worker/rules.ts` กติกาล้วน ไม่แตะฐานข้อมูล (วัน รอบ เลเวล ค่าเฉลี่ย)
+- `worker/quests.ts`, `rewards.ts`, `overview.ts`, `settings.ts`, `auth.ts` ส่วน `index.ts` มีแค่ตาราง route
+- route ของ widget อยู่ใน `widgetRoutes` เท่านั้น ห้ามเพิ่มคำสั่งแลก ลบ หรือแก้
+
+## เรื่องที่ตัดสินใจแล้ว
+
+- widget ใช้ปุ่ม `setAction` อย่างเดียว ไม่ทำวิธีลิงก์ (เจ้าของอนุมัติ 2026-12-23)
+- Idempotency-Key ของการทำเสร็จคือ `quest:<questId>:<occurrenceDate>:<attempt>` ส่วนการแลกใช้ค่าสุ่มต่อการกดหนึ่งครั้ง
+- ภารกิจครั้งเดียวใช้วันที่สร้างเป็น `occurrence_date` ค้างได้จนกว่าจะทำ ส่วนกำหนดส่งของภารกิจที่ซ้ำคือวันสุดท้ายที่ยังซ้ำ
+- ภารกิจและรางวัลที่ลบเป็นการซ่อน ประวัติจึงยังอ่านชื่อและแต้มเดิมได้
+- session 90 วัน ล็อกอินผิดได้ 5 ครั้งต่อ IP และ 50 ครั้งรวม ใน 15 นาที
+- widget token มีได้ครั้งละหนึ่งอัน ออกใหม่แล้วอันเก่าใช้ไม่ได้ทันที
 
 ## โควตาแผนฟรี (ตรวจจากเอกสาร 2026-12-23)
 
@@ -45,7 +61,7 @@
 | D1 แถวหรือ BLOB | 2 MB |
 
 - แถวที่อ่านนับตามที่ scan ต้องมี index ให้ query ที่ใช้บ่อย และ index เพิ่มจำนวนแถวที่เขียน
-- CPU 10 ms อาจไม่พอสำหรับ hash รหัสผ่านแบบหนัก เฟส 2 ต้องวัดบน Worker จริง แล้วเลือกจำนวนรอบให้พอดี โดยชดเชยด้วยรหัสผ่านที่สุ่มยาวและการจำกัดจำนวนครั้ง
+- รหัสผ่านใช้ PBKDF2-SHA256 25,000 รอบ วัดบนคอมเจ้าของได้ราว 4 ms **ยังไม่ได้วัดบน Worker จริง** ถ้าล็อกอินเจอ error 1102 ให้ลดรอบใน `scripts/set-password.mjs` รอบน้อยกว่ามาตรฐานทั่วไป จึงบังคับรหัสยาวอย่างน้อย 12 ตัวและจำกัดจำนวนครั้ง
 
 ## Scriptable (ตรวจจากเอกสาร 2026-12-23)
 
@@ -60,7 +76,9 @@
 
 ## คำสั่ง
 
-- `npm test`, `npm run typecheck`
+- `npm test`, `npm run typecheck`, `npm run lint`
+- รันในเครื่อง: `npm run password` (ครั้งแรก), `npm run db:local`, `npm run dev`
+- test ของงานทดลอง: `npm run spike:test`
 - งานทดลองเฟส 1 อยู่ใน `spike/` ดูขั้นตอนใน `spike/README.md`
 
 ## Skill
