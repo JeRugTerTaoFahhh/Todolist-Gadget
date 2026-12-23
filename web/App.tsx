@@ -13,6 +13,7 @@ import { RewardForm } from './pages/RewardForm'
 import { SettingsPage } from './pages/Settings'
 import { Shop } from './pages/Shop'
 import { Today } from './pages/Today'
+import { WidgetSetup } from './pages/WidgetSetup'
 import { Look, Title } from './parts'
 import { Link, usePath } from './router'
 import { setSound } from './sound'
@@ -40,6 +41,7 @@ function pageFor(path: string): ReactNode {
     case '/shop/new': return <RewardForm key="new" />
     case '/bag': return <Bag />
     case '/history': return <History />
+    case '/settings/widget': return <WidgetSetup />
     case '/settings': return <SettingsPage />
     default: return <><Title>ไม่พบหน้านี้</Title><p><Link href="/">กลับไปหน้าวันนี้</Link></p></>
   }

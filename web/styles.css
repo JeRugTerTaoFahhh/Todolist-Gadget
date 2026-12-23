@@ -224,3 +224,13 @@ summary::-webkit-details-marker { display: none; }
   .today .waiting { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+
+.guide { list-style: decimal; margin: 1.25rem 0 0; padding-left: 1.5rem; display: grid; gap: 1.75rem; max-width: 34rem; }
+.guide > li { padding-left: .5rem; }
+.guide > li::marker { font-weight: 500; font-size: 1.125rem; }
+.guide h2 { margin-top: 0; }
+.guide b { white-space: nowrap; }
+.guide li > .button, .guide .field, .guide .button + p { margin-top: .75rem; }
+.sizes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .375rem 1.25rem; margin-top: .5rem; max-width: 34rem; }
+.sizes dt { font-weight: 500; }
+.sizes dd { margin: 0; }

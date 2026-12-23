@@ -4,6 +4,7 @@ import { PALETTE_IDS, PALETTES, themeColors } from '../../shared/theme'
 import { call, logout, messageOf, refresh, setCached } from '../api'
 import { ITEMS, Piece, type Item } from '../art'
 import { Choice, Field, Loaded, Switch, Title, useSubmit } from '../parts'
+import { Link } from '../router'
 import { say } from '../toast'
 
 const PATH = '/api/settings'
@@ -79,6 +80,7 @@ function Form({ settings }: { settings: Settings }) {
         </select>
       </Field>
       {problem}
+      <p><Link className="text-button" href="/settings/widget">Widget บน iPhone</Link></p>
       <div className="aside"><button className="text-button" disabled={busy} onClick={() => void submit(logout)}>ออกจากระบบ</button></div>
     </div>
   )
