@@ -85,9 +85,3 @@ npm run typecheck
 ```powershell
 npm run lint
 ```
-
-## อ่านต่อ
-
-- [PRODUCT.md](PRODUCT.md) ขอบเขตและกติกาแต้ม
-- [DESIGN.md](DESIGN.md) หน้าตาและเหตุผล
-- [CLAUDE.md](CLAUDE.md) โครงสร้าง กติกาที่ห้ามพัง และเรื่องที่ตัดสินใจแล้ว
