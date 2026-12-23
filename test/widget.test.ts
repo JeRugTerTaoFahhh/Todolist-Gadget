@@ -187,7 +187,7 @@ test('first run takes the copied token, checks it and clears the clipboard', asy
   expect(phone.device.clipboard).toBe('')
 })
 
-test('home screen text is drawn in Mitr, tinted, and inside the widget', async () => {
+test('home screen text is drawn in Itim, tinted, and inside the widget', async () => {
   await web.quest({ name: 'อ่านหนังสือภาษาอังกฤษก่อนนอนอย่างน้อยหนึ่งบททุกคืน', points: 500, repeat: 'daily' })
   await web.quest({ name: 'น้ำ ปี่ ฟื้น ญู (Project #1)', points: 5, repeat: 'daily' })
   for (const [family, width] of [['small', 158], ['medium', 338], ['large', 338]] as const) {

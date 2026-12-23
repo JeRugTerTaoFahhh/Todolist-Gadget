@@ -1,10 +1,10 @@
-// Puts the outlines of Mitr into widget/Todolist-Gadget.js, then checks the widget's Thai mark placement
+// Puts the outlines of Itim into widget/Todolist-Gadget.js, then checks the widget's Thai mark placement
 // against the font's own rules. Run it again only when the font or the character list changes.
 import fs from 'node:fs'
 import * as fontkit from 'fontkit'
 
 const root = new URL('..', import.meta.url)
-const open = (name) => fontkit.create(fs.readFileSync(new URL(`public/fonts/mitr-${name}-400.woff2`, root)))
+const open = (name) => fontkit.create(fs.readFileSync(new URL(`node_modules/@fontsource/itim/files/itim-${name}-400-normal.woff2`, root)))
 const thai = open('thai')
 const latin = open('latin')
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i))
@@ -30,20 +30,34 @@ const add = (key, glyph) => {
 for (const char of [...range(0x20, 0x7e), ...'–—‘’“”…·×°']) add(char, latin.glyphForCodePoint(char.codePointAt(0)))
 for (const char of [...range(0xe01, 0xe3a), ...range(0xe3f, 0xe4d), ...range(0xe50, 0xe59)]) add(char, thai.glyphForCodePoint(char.codePointAt(0)))
 
-/** Shapes that only appear next to other letters: n is narrow, s is small or without its tail. */
-const variant = (key, text, index) => add(key, thai.layout(text).glyphs[index])
-for (const mark of 'ัิีึื็ํ่้๊๋์') variant(`${mark}n`, `ป${mark}`, 1)
-for (const tone of '่้๊๋์') variant(`${tone}s`, `กี${tone}`, 2)
-for (const mark of 'ฺุู') variant(`${mark}s`, `ฎ${mark}`, 1)
-for (const base of 'ญฐฎฏฤฦ') variant(`${base}s`, `${base}ุ`, 0)
-variant('ฬs', 'ฬี', 0)
+for (const base of 'ญฐฎฏฤฦ') add(`${base}s`, thai.layout(`${base}ุ`).glyphs[0])
+add('ฬs', thai.layout('ฬี').glyphs[0])
+
+/** Where marks go, relative to the end of the letter, for each group of letters that the font treats alike. */
+const tones = [...'่้๊๋์']
+const parts = [...[...'ัิีึื็ํ'].flatMap((vowel) => ['', ...tones].map((tone) => vowel + tone)), ...tones, ...'ฺุู']
+const groups = {}
+for (const base of range(0xe01, 0xe2e)) {
+  const places = parts.map((part) => {
+    const { glyphs: drawn, positions } = thai.layout(base + part)
+    return [part, drawn.slice(1).map((glyph, i) => {
+      // n is a narrow shape and s a small one.
+      const key = part[i] + ({ narrow: 'n', small: 's' }[glyph.name.split('.')[1]] ?? '')
+      if (!(key in glyphs)) add(key, glyph)
+      return `${key} ${Math.round(positions[i + 1].xOffset)} ${Math.round(positions[i + 1].yOffset)}`
+    }).join(' ')]
+  })
+  const like = JSON.stringify(places)
+  groups[like] = (groups[like] ?? '') + base
+}
 
 const path = new URL('widget/Todolist-Gadget.js', root)
-const block = `const GLYPHS = {\n${Object.entries(glyphs).map(([key, data]) => `  ${key === "'" ? `"'"` : `'${key.replace('\\', '\\\\')}'`}: '${data}',`).join('\n')}\n}\n`
-const source = fs.readFileSync(path, 'utf8').replaceAll('\r', '').replace(/const GLYPHS = \{\n[\s\S]*?\n?\}\n/, () => block)
+const table = Object.entries(groups).map(([places, letters]) => `  '${letters}': {\n${JSON.parse(places).map(([part, value]) => `    '${part}': '${value}',`).join('\n')}\n  },`).join('\n')
+const block = `const GLYPHS = {\n${Object.entries(glyphs).map(([key, data]) => `  ${key === "'" ? `"'"` : `'${key.replace('\\', '\\\\')}'`}: '${data}',`).join('\n')}\n}\nconst MARKS = {\n${table}\n}\n`
+const source = fs.readFileSync(path, 'utf8').replaceAll('\r', '').replace(/const GLYPHS = \{\n[\s\S]*?\n\}\n(const MARKS = \{\n[\s\S]*?\n\}\n)?/, () => block)
 fs.writeFileSync(path, source)
 
-const placing = source.match(/\/\/ Text in Mitr[\s\S]*?\/\/ End of text placing/)[0]
+const placing = source.match(/\/\/ Text in Itim[\s\S]*?\/\/ End of text placing/)[0]
 const placeCluster = new Function(`${block}${placing}\nreturn placeCluster`)()
 const marks = [...'ัิีึื็ํ'].flatMap((vowel) => ['', ...'่้๊๋์'].map((tone) => vowel + tone))
 marks.push('', ...'่้๊๋์', ...['', ...'่้๊๋์'].map((tone) => `${tone}ำ`), ...[...'ฺุู'].flatMap((vowel) => ['', ...'่้๊๋์'].map((tone) => vowel + tone)))
