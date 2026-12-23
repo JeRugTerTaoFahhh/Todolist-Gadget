@@ -3,17 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "spike:dev": "wrangler dev --config spike/wrangler.jsonc",
-    "spike:migrate:local": "wrangler d1 migrations apply DB --local --config spike/wrangler.jsonc",
-    "spike:migrate:remote": "wrangler d1 migrations apply DB --remote --config spike/wrangler.jsonc",
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "password": "node scripts/set-password.mjs",
+    "deploy": "wrangler deploy --secrets-file .dev.vars",
+    "types": "wrangler types",
+    "typecheck": "npm run types && tsc",
+    "lint": "oxlint",
+    "test": "vitest run",
     "spike:deploy": "wrangler deploy --config spike/wrangler.jsonc --secrets-file spike/.dev.vars",
-    "types": "wrangler types spike/worker-configuration.d.ts --config spike/wrangler.jsonc",
-    "typecheck": "npm run types && tsc -p spike",
-    "test": "vitest run --config spike/vitest.config.ts",
-    "spike:token": "node spike/make-token.mjs"
+    "spike:token": "node spike/make-token.mjs",
+    "spike:migrate:remote": "wrangler d1 migrations apply DB --remote --config spike/wrangler.jsonc",
+    "spike:test": "vitest run --config spike/vitest.config.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
+    "oxlint": "^1.99.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"

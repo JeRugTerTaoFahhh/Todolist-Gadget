@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": { "typescript/no-explicit-any": "error", "no-empty": "error" },
+  "ignorePatterns": ["design", "**/worker-configuration.d.ts", "spike/widget-trial.js"]
+}

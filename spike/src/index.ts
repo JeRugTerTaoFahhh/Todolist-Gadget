@@ -12,8 +12,9 @@ const dayOf = (now: number) => new Date(now + DAY_SHIFT).toISOString().slice(0, 
 const dayEnd = (now: number) => (Math.floor((now + DAY_SHIFT) / DAY) + 1) * DAY - DAY_SHIFT
 const keyOf = (o: Occurrence) => `${o.questId}:${o.occurrenceDate}:${o.attempt}`
 
+const digest = (text: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+
 async function authorized(request: Request, env: Env) {
-  const digest = (text: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   const [given, expected] = await Promise.all([
     digest(request.headers.get('Authorization') ?? ''),
     digest(`Bearer ${env.WIDGET_TOKEN}`),
