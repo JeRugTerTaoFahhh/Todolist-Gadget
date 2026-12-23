@@ -3,25 +3,35 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "vite build && wrangler dev",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "password": "node scripts/set-password.mjs",
-    "deploy": "wrangler deploy --secrets-file .dev.vars",
+    "deploy": "vite build && wrangler deploy --secrets-file .dev.vars",
     "types": "wrangler types",
-    "typecheck": "npm run types && tsc",
+    "typecheck": "npm run types && tsc && tsc -p web",
     "lint": "oxlint",
     "test": "vitest run",
     "spike:deploy": "wrangler deploy --config spike/wrangler.jsonc --secrets-file spike/.dev.vars",
     "spike:token": "node spike/make-token.mjs",
     "spike:migrate:remote": "wrangler d1 migrations apply DB --remote --config spike/wrangler.jsonc",
-    "spike:test": "vitest run --config spike/vitest.config.ts"
+    "spike:test": "vitest run --config spike/vitest.config.ts",
+    "build": "vite build",
+    "dev:web": "vite"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "oxlint": "^1.99.0",
     "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
