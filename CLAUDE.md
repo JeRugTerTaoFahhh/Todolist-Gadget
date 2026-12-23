@@ -46,7 +46,14 @@
 - `web/` React ไม่มี router หรือ state library เพิ่ม `api.ts` เก็บ cache ต่อ path และโหลดใหม่เมื่อกลับมาเปิดแอป
 - เว็บไม่คำนวณยอดเอง หลังทุกคำสั่งให้โหลดจาก API ใหม่
 - `public/sw.js` เก็บเฉพาะตัวแอป ไม่เก็บข้อมูลจาก API
+- `web/pages/WidgetSetup.tsx` ใส่ที่อยู่เว็บลงใน `widget/Todolist-Gadget.js` ตอนคัดลอก ห้ามเปลี่ยนรูปบรรทัด `const SERVER = ''`
 - `design/` เป็นงานต้นแบบเก่า ไม่ใช่โค้ดที่ใช้จริง
+
+## Widget
+
+- `widget/Todolist-Gadget.js` ไฟล์เดียว ไม่มี dependency รูปทรงใน `SHAPES` แปลงมาจาก `web/art.tsx` และการเรียงโหลตาม `web/Jar.tsx` แก้ที่ใดต้องแก้ทั้งคู่
+- `test/widget.test.ts` รัน script จริงกับ API จริงผ่าน `test/scriptable.ts` ซึ่ง error เมื่อเรียกคำสั่งที่ตัวจำลองไม่รู้จัก ก่อนเพิ่มคำสั่งใหม่ให้เช็กเอกสาร Scriptable
+- ขั้นตอนทดสอบบน iPhone อยู่ใน `widget/README.md`
 
 ## เรื่องที่ตัดสินใจแล้ว
 
